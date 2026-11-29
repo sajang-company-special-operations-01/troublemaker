@@ -282,7 +282,7 @@
       word-break: break-word;
     }
 
-    /* ASSET 갤러리 (사진 N분할 + 제목) */
+    /* ASSET 갤러리 (사진 + 제목 전용) */
     .asset-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -302,72 +302,21 @@
       width: 100%;
       aspect-ratio: 1 / 1;
       border: none;
-      background: #0b0d10;
+      background: #0e1116;
       padding: 0;
       cursor: pointer;
       overflow: hidden;
-      display: grid;
-      gap: 2px;
     }
 
-    .asset-thumb-btn.split-1 {
-      grid-template-columns: 1fr;
-      grid-template-rows: 1fr;
-    }
-
-    .asset-thumb-btn.split-2 {
-      grid-template-columns: repeat(2, 1fr);
-      grid-template-rows: 1fr;
-    }
-
-    .asset-thumb-btn.split-3 {
-      grid-template-columns: repeat(2, 1fr);
-      grid-template-rows: repeat(2, 1fr);
-    }
-
-    .asset-thumb-btn.split-3 .asset-thumb-cell:first-child {
-      grid-row: span 2;
-    }
-
-    .asset-thumb-btn.split-4 {
-      grid-template-columns: repeat(2, 1fr);
-      grid-template-rows: repeat(2, 1fr);
-    }
-
-    .asset-thumb-cell {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #0e1116;
-    }
-
-    .asset-thumb-cell img {
+    .asset-thumb-btn img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .asset-more-overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(11, 13, 16, 0.68);
-      color: var(--text);
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-    }
-
     .asset-info {
       padding: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
     }
 
     .asset-title {
@@ -377,17 +326,6 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      min-width: 0;
-    }
-
-    .asset-count {
-      flex-shrink: 0;
-      font-size: 10px;
-      color: var(--text-sub);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 1px 6px;
     }
 
     .asset-admin-actions {
@@ -411,11 +349,6 @@
       font-weight: 500;
       cursor: pointer;
       font-family: inherit;
-    }
-
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -472,12 +405,6 @@
       letter-spacing: 0.04em;
     }
 
-    .form-hint {
-      margin-top: 5px;
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
     .input {
       width: 100%;
       padding: 10px 12px;
@@ -517,15 +444,6 @@
       color: var(--text-muted);
     }
 
-    .footer-disclaimer {
-      margin-bottom: 8px;
-      font-size: 11px;
-      line-height: 1.5;
-      letter-spacing: -0.01em;
-      color: var(--text-sub);
-      word-break: keep-all;
-    }
-
     /* 하단 고정 내비게이션 (2개 탭) */
     .bottom-nav {
       position: fixed;
@@ -560,4 +478,708 @@
       color: var(--text-sub);
       font-size: 11px;
       font-weight: 500;
-      letter
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .nav-btn.active {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .nav-icon {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    /* 모달 */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(0, 0, 0, 0.86);
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .modal-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 75vh;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #0b0d10;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 상태 바 -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <strong>SAJANG COMPANY</strong>
+      <span>/</span>
+      <span id="topbar-section">PROFILE</span>
+    </div>
+    <div class="topbar-right">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span class="badge">SC-01-033</span>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- PAGE 1: PROFILE -->
+    <section id="page-profile" class="page active">
+      <div class="page-header">
+        <div class="eyebrow">SC / INTERNAL NETWORK</div>
+        <div class="header-row">
+          <h1 class="page-title">사원 프로필</h1>
+          <span class="badge">특수사업부</span>
+        </div>
+        <p class="page-desc">사원번호 SC-01-033 • 특수사업부 1기 • 김대충</p>
+      </div>
+
+      <!-- 1. 원본 사원증 이미지 -->
+      <div class="section-label">사원증</div>
+      <div class="id-card-wrap">
+        <img
+          src="id_card_updated.png"
+          alt="SAJANG COMPANY 사원증"
+          class="id-card-img"
+        />
+      </div>
+
+      <!-- 2. Prompt 3열 카드 + 접이식 프롬프트 -->
+      <div class="section-label">
+        <span>Prompt</span>
+        <span class="section-hint">사진을 탭하면 확대 가능</span>
+      </div>
+      <div class="prompt-grid" id="prompt-grid"></div>
+
+      <div class="prompt-drawer" id="prompt-drawer" aria-live="polite">
+        <div class="prompt-drawer-head">
+          <span class="prompt-drawer-title" id="prompt-drawer-title"></span>
+          <button type="button" class="btn btn-xs" id="prompt-copy-btn">복사</button>
+        </div>
+        <div class="prompt-drawer-body" id="prompt-drawer-body"></div>
+      </div>
+
+      <footer class="footer">
+        SAJANG COMPANY · ALL EVENTS AND ACCOUNTS ARE FICTIONAL · SC-01-033
+      </footer>
+    </section>
+
+    <!-- PAGE 2: ASSET -->
+    <section id="page-asset" class="page">
+      <div class="page-header">
+        <div class="eyebrow">SC / INTERNAL ARCHIVE</div>
+        <div class="header-row">
+          <h1 class="page-title">ASSET</h1>
+          <button type="button" class="btn" id="admin-toggle-btn">관리자</button>
+        </div>
+        <p class="page-desc">개인 보관용 자료</p>
+      </div>
+
+      <!-- 관리자 업로드 영역 -->
+      <div class="admin-bar" id="admin-panel">
+        <div class="form-group">
+          <label class="form-label" for="asset-file">이미지 선택</label>
+          <input type="file" id="asset-file" class="input" accept="image/*" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="asset-title-input">제목</label>
+          <input type="text" id="asset-title-input" class="input" placeholder="그림 제목 입력" />
+        </div>
+        <button type="button" class="btn btn-primary btn-full" id="asset-upload-btn">자료 등록</button>
+        <div class="status-msg" id="admin-status"></div>
+      </div>
+
+      <!-- 갤러리 격자 -->
+      <div class="asset-grid" id="asset-grid">
+        <div class="empty-box">자료를 불러오는 중입니다...</div>
+      </div>
+
+      <footer class="footer">
+        SAJANG COMPANY · ALL EVENTS AND ACCOUNTS ARE FICTIONAL · SC-01-033
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- 하단 고정 내비게이션 -->
+  <nav class="bottom-nav" aria-label="메인 메뉴">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-target="profile">
+        <svg class="nav-icon" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 7-2 8 0"/></svg>
+        <span>PROFILE</span>
+      </button>
+      <button type="button" class="nav-btn" data-target="asset">
+        <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>ASSET</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 이미지 확대 모달 -->
+  <div class="modal" id="lightbox-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="lightbox-title">이미지 보기</div>
+        <button type="button" class="btn" id="lightbox-close">닫기</button>
+      </div>
+      <img src="" alt="" class="modal-img" id="lightbox-img" />
+    </div>
+  </div>
+
+  <!-- 관리자 인증 모달 -->
+  <div class="modal" id="auth-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title">관리자 인증</div>
+        <button type="button" class="btn" id="auth-close">닫기</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="token-input">GitHub 액세스 토큰</label>
+        <input type="password" id="token-input" class="input" placeholder="github_pat_..." />
+      </div>
+      <button type="button" class="btn btn-primary btn-full" id="auth-submit">인증하기</button>
+      <div class="status-msg" id="auth-status"></div>
+    </div>
+  </div>
+
+  <!-- 제목 수정 모달 -->
+  <div class="modal" id="edit-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title">제목 수정</div>
+        <button type="button" class="btn" id="edit-close">닫기</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="edit-title">제목</label>
+        <input type="text" id="edit-title" class="input" />
+      </div>
+      <button type="button" class="btn btn-primary btn-full" id="edit-save">저장</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== GitHub 저장소 설정 =====
+    const GITHUB_OWNER = 'tjgla44-sketch';
+    const GITHUB_REPO = 'Sajang-company-troublemaker';
+    const GITHUB_BRANCH = 'main';
+    const ASSETS_FILE = 'assets.json';
+
+    // ===== 캐릭터 3종 데이터 =====
+    const CHARACTERS = [
+      {
+        id: 'neutral',
+        label: 'Neutral',
+        photo: 'N.png',
+        prompt: `[완성도 낮음, GPT에만 사용 권고]
+1 solo adult gender-neutral anthropomorphic monkey, mid-20s, 178cm, breathtakingly beautiful ethereal pretty-boy appearance, refined youthful androgynous features, delicate elegant proportions and captivating charm.
+
+ Fully human anatomy from the neck down, including neck, shoulders, torso, arms, hands, legs and feet, with one long furry monkey tail. Smooth luminous fair human skin, exceptionally slender physique, naturally narrow shoulders, balanced shoulder-to-waist proportions, long slender neck, delicate collarbones, streamlined torso, subtle natural definition, slim waist and refined hands.
+
+ Fully developed monkey head covered in dense cocoa mocha brown fur, rounded voluminous crown and fluffy cheek tufts. Whitish amber-brown cheek and jaw fur framing a smooth luminous pale human-toned face.
+Exceptionally beautiful youthful pretty-boy face, compact short midface, elevated nose and muzzle placement, softly tapered facial contour, refined cheekbones, subtly rounded youthful cheeks, petite chin and delicate jawline.
+
+ Large prominent rounded dusty rose-pink monkey muzzle dominating the central lower face, smooth softly raised surface and vivid warm crimson-rose coloration. Small flat triangular dark rose-brown monkey nose positioned high at the upper center, two clearly defined nostrils and softly curved closed monkey lips directly beneath.
+
+ Luminous amber-gold eyes, sharp half-lidded gaze, naturally relaxed drooping eyelids, emotionless, tired and languid expression.
+
+ Dense plush cocoa mocha brown scalp fur, rounded voluminous crown, short-to-medium fluffy outward-growing irregular layered tufts, tousled texture, feathered edges and individual organic fur strands. Strong clearly visible whitish amber-gold gradient transitioning from deep cocoa mocha brown roots into bright pale amber-gold outermost fur tips.
+
+ Exactly one pair of prominent rounded monkey ears, dense cocoa mocha brown outer fur and warm muted pink inner ears. Exactly one small silver earring on CHARACTER'S OWN LEFT MONKEY EAR. All left/right directions follow character's anatomical perspective.
+
+OUTFIT
+ Elegant perfectly tailored charcoal-black formal suit, fitted single-breasted blazer, crisp white dress shirt, slim black necktie, tailored black dress trousers, black leather belt and polished black leather dress shoes. Sophisticated minimalist styling and refined formal appearance.`
+      },
+      {
+        id: 'male',
+        label: 'Male',
+        photo: 'M.png',
+        prompt: `1 adult man, 188cm, clearly late 20s, mature adult masculine appearance, exceptionally beautiful, refined facial features, smooth fair human skin, inverted triangular slender physique, one long furry monkey tail.
+Cocoa mocha brown hair with a pronounced whitish amber-gold gradient toward the tips, clearly transitioning from dark roots to bright, visibly lighter ends. Exactly one vivid red streak on CHARACTER'S OWN RIGHT SIDE. Short compact layered haircut, cropped short back and nape, neatly shortened sides, lightly textured layers, controlled tousled volume, wispy forehead bangs, short face-framing strands. Hair silhouette strictly contained above the jawline, neatly exposing the entire neck and nape.
+Refined late-20s facial appearance, mature adult facial proportions, elegant defined facial structure, softly contoured masculine jawline, subtle narrow mandibular angles, gently tapered adult chin, balanced lower face, sophisticated androgynous beauty.
+Luminous amber-gold eyes, sharp half-lidded gaze, naturally relaxed eyelids, emotionless, tired, languid expression.
+Exactly ONE pair of small, short, rounded monkey ears, positioned on the upper sides of the head, completely replacing the human ear structures. Clearly visible animal ear anatomy with rounded furry outer contours, dense cocoa mocha brown fur covering the entire outer ear surfaces, matching the hair, warm amber-brown inner fur. The sides of the head feature exclusively these two monkey ears.
+Exactly ONE small silver earring on CHARACTER'S OWN LEFT MONKEY EAR.
+All left/right directions follow character's anatomical perspective.
+
+OUTFIT
+ Elegant perfectly tailored charcoal-black formal suit, fitted single-breasted blazer, crisp white dress shirt, slim black necktie, tailored black dress trousers, black leather belt and polished black leather dress shoes. Sophisticated minimalist styling and refined formal appearance.`
+      },
+      {
+        id: 'female',
+        label: 'Female',
+        photo: 'F.png',
+        prompt: `1 adult woman, 168cm, clearly late 20s, mature adult feminine appearance, exceptionally beautiful, refined feminine features, smooth fair human skin, elegant slender physique, one long furry monkey tail.
+Cocoa mocha brown hair with a pronounced whitish amber-gold gradient toward the tips, clearly transitioning from dark roots to bright, visibly lighter ends. Exactly one vivid red streak on CHARACTER'S OWN RIGHT SIDE. Short chin-length layered bob, compact rounded silhouette, softly voluminous fluffy sides, airy tousled texture, wispy see-through bangs, softly curved cheek-framing strands, lightly outward-flipping feathered ends, neatly cropped short nape. Hair naturally follows a rounded bob shape, with the overall length ending around the chin.
+Refined late-20s feminine facial appearance, mature adult facial proportions, elegant balanced features, gracefully defined cheekbones, softly sculpted feminine jawline, refined chin, sophisticated feminine beauty.
+Luminous amber-gold eyes, sharp half-lidded gaze, naturally relaxed eyelids, emotionless, tired, languid expression.
+Exactly ONE pair of small, short, rounded monkey ears, positioned on the upper sides of the head, completely replacing the human ear structures. Clearly visible animal ear anatomy with rounded furry outer contours, dense cocoa mocha brown fur covering the entire outer ear surfaces, matching the hair, warm amber-brown inner fur. The sides of the head feature exclusively these two monkey ears.
+Exactly ONE small silver earring on CHARACTER'S OWN LEFT MONKEY EAR.
+All left/right directions follow character's anatomical perspective.
+
+OUTFIT
+ Elegant perfectly tailored charcoal-black formal suit, fitted single-breasted blazer, crisp white dress shirt, slim black necktie, tailored black dress trousers, black leather belt and polished black leather dress shoes. Sophisticated minimalist styling and refined formal appearance.`
+      }
+    ];
+
+    // ===== 상태 =====
+    let activePromptId = null;
+    let adminToken = sessionStorage.getItem('sc_admin_token') || '';
+    let assetsData = [];
+    let editingId = null;
+
+    // ===== 유틸 =====
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      bytes.forEach((b) => (binary += String.fromCharCode(b)));
+      return btoa(binary);
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+
+    // ===== 탭 전환 =====
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const pages = {
+      profile: document.getElementById('page-profile'),
+      asset: document.getElementById('page-asset')
+    };
+    const topbarSection = document.getElementById('topbar-section');
+
+    navButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.target;
+        navButtons.forEach((b) => b.classList.toggle('active', b === btn));
+        Object.keys(pages).forEach((k) => pages[k].classList.toggle('active', k === target));
+        topbarSection.textContent = target.toUpperCase();
+        window.scrollTo(0, 0);
+      });
+    });
+
+    // ===== 이미지 확대 모달 =====
+    const lightboxModal = document.getElementById('lightbox-modal');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxTitle = document.getElementById('lightbox-title');
+
+    function openLightbox(src, title) {
+      lightboxImg.src = src;
+      lightboxImg.alt = title || '이미지 보기';
+      lightboxTitle.textContent = title || '이미지 보기';
+      lightboxModal.classList.add('open');
+    }
+
+    document.getElementById('lightbox-close').addEventListener('click', () => {
+      lightboxModal.classList.remove('open');
+    });
+    lightboxModal.addEventListener('click', (e) => {
+      if (e.target === lightboxModal) lightboxModal.classList.remove('open');
+    });
+
+    // ===== PROFILE Prompt 렌더링 =====
+    const promptGrid = document.getElementById('prompt-grid');
+    const promptDrawer = document.getElementById('prompt-drawer');
+    const promptDrawerTitle = document.getElementById('prompt-drawer-title');
+    const promptDrawerBody = document.getElementById('prompt-drawer-body');
+    const promptCopyBtn = document.getElementById('prompt-copy-btn');
+
+    function renderPrompts() {
+      promptGrid.innerHTML = '';
+
+      CHARACTERS.forEach((ch) => {
+        const isOpen = activePromptId === ch.id;
+        const card = document.createElement('article');
+        card.className = 'prompt-card';
+        card.innerHTML = `
+          <button type="button" class="char-photo-btn" aria-label="${ch.label} 확대">
+            <img src="${ch.photo}" alt="${ch.label}" />
+          </button>
+          <button type="button" class="prompt-toggle-btn ${isOpen ? 'active' : ''}" aria-expanded="${isOpen}">
+            <span>${ch.label}</span>
+            <span class="prompt-toggle-icon">${isOpen ? '−' : '+'}</span>
+          </button>
+        `;
+
+        card.querySelector('.char-photo-btn').addEventListener('click', () => {
+          openLightbox(ch.photo, ch.label);
+        });
+
+        card.querySelector('.prompt-toggle-btn').addEventListener('click', () => {
+          activePromptId = activePromptId === ch.id ? null : ch.id;
+          renderPrompts();
+        });
+
+        promptGrid.appendChild(card);
+      });
+
+      const activeChar = CHARACTERS.find((c) => c.id === activePromptId);
+      if (activeChar) {
+        promptDrawerTitle.textContent = `${activeChar.label} Prompt`;
+        promptDrawerBody.textContent = activeChar.prompt;
+        promptCopyBtn.textContent = '복사';
+        promptDrawer.classList.add('open');
+      } else {
+        promptDrawer.classList.remove('open');
+      }
+    }
+
+    promptCopyBtn.addEventListener('click', async () => {
+      const activeChar = CHARACTERS.find((c) => c.id === activePromptId);
+      if (!activeChar) return;
+      try {
+        await copyText(activeChar.prompt);
+        promptCopyBtn.textContent = '복사됨';
+        setTimeout(() => {
+          promptCopyBtn.textContent = '복사';
+        }, 1500);
+      } catch {
+        promptCopyBtn.textContent = '복사 실패';
+      }
+    });
+
+    // ===== GitHub API 연동 (ASSET) =====
+    async function githubRequest(path, options = {}) {
+      const headers = {
+        Accept: 'application/vnd.github+json',
+        ...(options.headers || {})
+      };
+      if (adminToken) {
+        headers.Authorization = `Bearer ${adminToken}`;
+      }
+      return fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}${path}`, {
+        ...options,
+        headers
+      });
+    }
+
+    async function loadAssets() {
+      try {
+        const res = await fetch(`${ASSETS_FILE}?t=${Date.now()}`);
+        assetsData = res.ok ? await res.json() : [];
+      } catch {
+        assetsData = [];
+      }
+      renderAssets();
+    }
+
+    function renderAssets() {
+      const grid = document.getElementById('asset-grid');
+      grid.innerHTML = '';
+
+      if (!assetsData.length) {
+        grid.innerHTML = '<div class="empty-box">등록된 자료가 없습니다.</div>';
+        return;
+      }
+
+      assetsData.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = 'asset-item';
+        const imgUrl = item.previewUrl || item.src;
+
+        card.innerHTML = `
+          <button type="button" class="asset-thumb-btn" aria-label="${item.title} 확대">
+            <img src="${imgUrl}" alt="${item.title}" loading="lazy" />
+          </button>
+          <div class="asset-info">
+            <div class="asset-title"></div>
+          </div>
+        `;
+
+        card.querySelector('.asset-title').textContent = item.title || '제목 없음';
+        card.querySelector('.asset-thumb-btn').addEventListener('click', () => {
+          openLightbox(imgUrl, item.title);
+        });
+
+        if (adminToken) {
+          const actions = document.createElement('div');
+          actions.className = 'asset-admin-actions';
+          actions.innerHTML = `
+            <button type="button" class="btn btn-sm edit-btn">수정</button>
+            <button type="button" class="btn btn-sm btn-danger del-btn">삭제</button>
+          `;
+          actions.querySelector('.edit-btn').addEventListener('click', () => openEditModal(item));
+          actions.querySelector('.del-btn').addEventListener('click', () => deleteAsset(item));
+          card.appendChild(actions);
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    async function saveAssetsJson(list, commitMessage) {
+      let sha = undefined;
+      const getRes = await githubRequest(`/contents/${ASSETS_FILE}?ref=${GITHUB_BRANCH}`);
+      if (getRes.ok) {
+        const data = await getRes.json();
+        sha = data.sha;
+      }
+
+      const cleanList = list.map(({ id, title, src }) => ({ id, title, src }));
+      const putRes = await githubRequest(`/contents/${ASSETS_FILE}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: commitMessage,
+          content: utf8ToBase64(JSON.stringify(cleanList, null, 2)),
+          branch: GITHUB_BRANCH,
+          ...(sha ? { sha } : {})
+        })
+      });
+
+      if (!putRes.ok) {
+        throw new Error('목록 저장에 실패했습니다.');
+      }
+    }
+
+    // ===== 관리자 인증 =====
+    const adminToggleBtn = document.getElementById('admin-toggle-btn');
+    const adminPanel = document.getElementById('admin-panel');
+    const adminStatus = document.getElementById('admin-status');
+    const authModal = document.getElementById('auth-modal');
+    const authStatus = document.getElementById('auth-status');
+    const tokenInput = document.getElementById('token-input');
+
+    function updateAdminUI() {
+      if (adminToken) {
+        adminToggleBtn.textContent = '로그아웃';
+        adminPanel.classList.add('active');
+      } else {
+        adminToggleBtn.textContent = '관리자';
+        adminPanel.classList.remove('active');
+      }
+      renderAssets();
+    }
+
+    adminToggleBtn.addEventListener('click', () => {
+      if (adminToken) {
+        adminToken = '';
+        sessionStorage.removeItem('sc_admin_token');
+        adminStatus.textContent = '';
+        updateAdminUI();
+      } else {
+        authStatus.textContent = '';
+        tokenInput.value = '';
+        authModal.classList.add('open');
+      }
+    });
+
+    document.getElementById('auth-close').addEventListener('click', () => authModal.classList.remove('open'));
+    authModal.addEventListener('click', (e) => {
+      if (e.target === authModal) authModal.classList.remove('open');
+    });
+
+    document.getElementById('auth-submit').addEventListener('click', async () => {
+      const candidate = tokenInput.value.trim();
+      if (!candidate) {
+        authStatus.textContent = '토큰을 입력해 주세요.';
+        return;
+      }
+      authStatus.textContent = '권한 확인 중...';
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}`, {
+          headers: {
+            Accept: 'application/vnd.github+json',
+            Authorization: `Bearer ${candidate}`
+          }
+        });
+        if (!res.ok) throw new Error();
+        const repo = await res.json();
+        if (repo.permissions && repo.permissions.push === false) {
+          authStatus.textContent = '쓰기 권한이 없는 토큰입니다.';
+          return;
+        }
+        adminToken = candidate;
+        sessionStorage.setItem('sc_admin_token', adminToken);
+        authModal.classList.remove('open');
+        updateAdminUI();
+      } catch {
+        authStatus.textContent = '인증에 실패했습니다. 토큰을 확인해 주세요.';
+      }
+    });
+
+    // ===== 자료 추가 =====
+    document.getElementById('asset-upload-btn').addEventListener('click', async () => {
+      const fileInput = document.getElementById('asset-file');
+      const titleInput = document.getElementById('asset-title-input');
+      const file = fileInput.files[0];
+
+      if (!file) {
+        adminStatus.textContent = '업로드할 이미지를 선택해 주세요.';
+        return;
+      }
+
+      const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const id = String(Date.now());
+      const filePath = `images/assets/${id}.${ext}`;
+      const title = titleInput.value.trim() || '제목 없음';
+
+      adminStatus.textContent = '이미지 업로드 중...';
+
+      try {
+        const base64 = await fileToBase64(file);
+        const imgRes = await githubRequest(`/contents/${filePath}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: `Add asset image ${id}`,
+            content: base64,
+            branch: GITHUB_BRANCH
+          })
+        });
+        if (!imgRes.ok) throw new Error('이미지 업로드에 실패했습니다.');
+
+        const newItem = {
+          id,
+          title,
+          src: filePath,
+          previewUrl: URL.createObjectURL(file)
+        };
+        const updated = [newItem, ...assetsData];
+        await saveAssetsJson(updated, `Add asset ${id}`);
+
+        assetsData = updated;
+        fileInput.value = '';
+        titleInput.value = '';
+        adminStatus.textContent = '등록 완료. 사이트 전체 반영까지 약 15~30초 소요됩니다.';
+        renderAssets();
+      } catch (err) {
+        adminStatus.textContent = err.message || '등록 중 오류가 발생했습니다.';
+      }
+    });
+
+    // ===== 제목 수정 =====
+    const editModal = document.getElementById('edit-modal');
+    const editTitle = document.getElementById('edit-title');
+
+    function openEditModal(item) {
+      editingId = item.id;
+      editTitle.value = item.title || '';
+      editModal.classList.add('open');
+    }
+
+    document.getElementById('edit-close').addEventListener('click', () => editModal.classList.remove('open'));
+    editModal.addEventListener('click', (e) => {
+      if (e.target === editModal) editModal.classList.remove('open');
+    });
+
+    document.getElementById('edit-save').addEventListener('click', async () => {
+      if (!editingId) return;
+      adminStatus.textContent = '수정 내용 저장 중...';
+      try {
+        const updated = assetsData.map((item) =>
+          item.id === editingId
+            ? { ...item, title: editTitle.value.trim() || '제목 없음' }
+            : item
+        );
+        await saveAssetsJson(updated, `Edit asset ${editingId}`);
+        assetsData = updated;
+        editModal.classList.remove('open');
+        adminStatus.textContent = '수정 완료. 반영까지 약 15~30초 소요됩니다.';
+        renderAssets();
+      } catch {
+        adminStatus.textContent = '수정에 실패했습니다.';
+      }
+    });
+
+    // ===== 자료 삭제 =====
+    async function deleteAsset(target) {
+      if (!confirm(`'${target.title}' 자료를 삭제할까요?`)) return;
+      adminStatus.textContent = '삭제 중...';
+      try {
+        const updated = assetsData.filter((item) => item.id !== target.id);
+        await saveAssetsJson(updated, `Delete asset ${target.id}`);
+
+        const fileInfo = await githubRequest(`/contents/${target.src}?ref=${GITHUB_BRANCH}`);
+        if (fileInfo.ok) {
+          const data = await fileInfo.json();
+          await githubRequest(`/contents/${target.src}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: `Delete asset image ${target.id}`,
+              sha: data.sha,
+              branch: GITHUB_BRANCH
+            })
+          });
+        }
+
+        assetsData = updated;
+        adminStatus.textContent = '삭제 완료. 반영까지 약 15~30초 소요됩니다.';
+        renderAssets();
+      } catch {
+        adminStatus.textContent = '삭제 중 오류가 발생했습니다.';
+      }
+    }
+
+    // 초기화
+    renderPrompts();
+    updateAdminUI();
+    loadAssets();
+  </script>
+</body>
+</html>
