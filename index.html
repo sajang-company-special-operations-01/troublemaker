@@ -282,7 +282,7 @@
       word-break: break-word;
     }
 
-    /* ASSET 갤러리 (사진 + 제목 전용) */
+    /* ASSET 갤러리 (대표 사진 1장 + 다중 사진 시 +n 배지) */
     .asset-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -299,6 +299,7 @@
     }
 
     .asset-thumb-btn {
+      position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
       border: none;
@@ -306,6 +307,7 @@
       padding: 0;
       cursor: pointer;
       overflow: hidden;
+      display: block;
     }
 
     .asset-thumb-btn img {
@@ -313,6 +315,21 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    .asset-more-badge {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(11, 13, 16, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      backdrop-filter: blur(4px);
     }
 
     .asset-info {
@@ -349,6 +366,11 @@
       font-weight: 500;
       cursor: pointer;
       font-family: inherit;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -405,6 +427,12 @@
       letter-spacing: 0.04em;
     }
 
+    .form-hint {
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
     .input {
       width: 100%;
       padding: 10px 12px;
@@ -442,6 +470,15 @@
       font-size: 10px;
       letter-spacing: 0.08em;
       color: var(--text-muted);
+    }
+
+    .footer-disclaimer {
+      margin-bottom: 8px;
+      font-size: 11px;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+      color: var(--text-sub);
+      word-break: keep-all;
     }
 
     /* 하단 고정 내비게이션 (2개 탭) */
@@ -517,14 +554,17 @@
       width: 100%;
       max-width: 480px;
       max-height: 90vh;
-      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
       background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: 14px;
       padding: 16px;
+      overflow: hidden;
     }
 
     .modal-head {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -540,14 +580,43 @@
       white-space: nowrap;
     }
 
+    .modal-gallery {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-img-wrap {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0b0d10;
+    }
+
     .modal-img {
       display: block;
       width: 100%;
       height: auto;
-      max-height: 75vh;
       object-fit: contain;
-      border-radius: 8px;
       background: #0b0d10;
+    }
+
+    .modal-img.single {
+      max-height: 75vh;
+    }
+
+    .modal-img-index {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(11, 13, 16, 0.78);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 500;
     }
   </style>
 </head>
@@ -605,7 +674,8 @@
       </div>
 
       <footer class="footer">
-        SAJANG COMPANY · ALL EVENTS AND ACCOUNTS ARE FICTIONAL · SC-01-033
+        <p class="footer-disclaimer">본 페이지는 사장컴퍼니의 허락 하에 제작된 개인 페이지로, 사장컴퍼니의 공식 페이지가 아님을 밝힙니다.</p>
+        <div>SAJANG COMPANY · ALL EVENTS AND ACCOUNTS ARE FICTIONAL · SC-01-033</div>
       </footer>
     </section>
 
@@ -623,8 +693,9 @@
       <!-- 관리자 업로드 영역 -->
       <div class="admin-bar" id="admin-panel">
         <div class="form-group">
-          <label class="form-label" for="asset-file">이미지 선택</label>
-          <input type="file" id="asset-file" class="input" accept="image/*" />
+          <label class="form-label" for="asset-file">이미지 선택 (여러 장 선택 가능)</label>
+          <input type="file" id="asset-file" class="input" accept="image/*" multiple />
+          <div class="form-hint" id="asset-file-hint">여러 장을 선택하면 대표 사진과 +n 표시로 묶여 등록됩니다.</div>
         </div>
         <div class="form-group">
           <label class="form-label" for="asset-title-input">제목</label>
@@ -640,7 +711,8 @@
       </div>
 
       <footer class="footer">
-        SAJANG COMPANY · ALL EVENTS AND ACCOUNTS ARE FICTIONAL · SC-01-033
+        <p class="footer-disclaimer">본 페이지는 사장컴퍼니의 허락 하에 제작된 개인 페이지로, 사장컴퍼니의 공식 페이지가 아님을 밝힙니다.</p>
+        <div>SAJANG COMPANY · ALL EVENTS AND ACCOUNTS ARE FICTIONAL · SC-01-033</div>
       </footer>
     </section>
 
@@ -667,7 +739,7 @@
         <div class="modal-title" id="lightbox-title">이미지 보기</div>
         <button type="button" class="btn" id="lightbox-close">닫기</button>
       </div>
-      <img src="" alt="" class="modal-img" id="lightbox-img" />
+      <div class="modal-gallery" id="lightbox-gallery"></div>
     </div>
   </div>
 
@@ -704,8 +776,8 @@
 
   <script>
     // ===== GitHub 저장소 설정 =====
-    const GITHUB_OWNER = 'tjgla44-sketch';
-    const GITHUB_REPO = 'Sajang-company-troublemaker';
+    const GITHUB_OWNER = 'sajang-company-special-operations-01';
+    const GITHUB_REPO = 'troublemaker';
     const GITHUB_BRANCH = 'main';
     const ASSETS_FILE = 'assets.json';
 
@@ -789,6 +861,20 @@ OUTFIT
       });
     }
 
+    function getItemStoredPaths(item) {
+      if (Array.isArray(item.images) && item.images.length) return item.images;
+      if (item.src) return [item.src];
+      return [];
+    }
+
+    function getItemDisplayUrls(item) {
+      if (Array.isArray(item.previewUrls) && item.previewUrls.length) return item.previewUrls;
+      if (Array.isArray(item.images) && item.images.length) return item.images;
+      if (item.previewUrl) return [item.previewUrl];
+      if (item.src) return [item.src];
+      return [];
+    }
+
     async function copyText(text) {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(text);
@@ -822,15 +908,38 @@ OUTFIT
       });
     });
 
-    // ===== 이미지 확대 모달 =====
+    // ===== 이미지 확대 모달 (단일 및 다중 이미지 지원) =====
     const lightboxModal = document.getElementById('lightbox-modal');
-    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxGallery = document.getElementById('lightbox-gallery');
     const lightboxTitle = document.getElementById('lightbox-title');
 
-    function openLightbox(src, title) {
-      lightboxImg.src = src;
-      lightboxImg.alt = title || '이미지 보기';
-      lightboxTitle.textContent = title || '이미지 보기';
+    function openLightbox(sources, title) {
+      const list = Array.isArray(sources) ? sources : [sources];
+      const baseTitle = title || '이미지 보기';
+      lightboxTitle.textContent = list.length > 1 ? `${baseTitle} (${list.length}장)` : baseTitle;
+      lightboxGallery.innerHTML = '';
+
+      list.forEach((src, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'modal-img-wrap';
+
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = list.length > 1 ? `${baseTitle} (${idx + 1}/${list.length})` : baseTitle;
+        img.className = list.length === 1 ? 'modal-img single' : 'modal-img';
+        wrap.appendChild(img);
+
+        if (list.length > 1) {
+          const badge = document.createElement('span');
+          badge.className = 'modal-img-index';
+          badge.textContent = `${idx + 1} / ${list.length}`;
+          wrap.appendChild(badge);
+        }
+
+        lightboxGallery.appendChild(wrap);
+      });
+
+      lightboxGallery.scrollTop = 0;
       lightboxModal.classList.add('open');
     }
 
@@ -939,21 +1048,46 @@ OUTFIT
       assetsData.forEach((item) => {
         const card = document.createElement('article');
         card.className = 'asset-item';
-        const imgUrl = item.previewUrl || item.src;
 
-        card.innerHTML = `
-          <button type="button" class="asset-thumb-btn" aria-label="${item.title} 확대">
-            <img src="${imgUrl}" alt="${item.title}" loading="lazy" />
-          </button>
-          <div class="asset-info">
-            <div class="asset-title"></div>
-          </div>
-        `;
+        const displayUrls = getItemDisplayUrls(item);
+        const titleText = item.title || '제목 없음';
+        const coverUrl = displayUrls[0] || '';
+        const extraCount = displayUrls.length - 1;
 
-        card.querySelector('.asset-title').textContent = item.title || '제목 없음';
-        card.querySelector('.asset-thumb-btn').addEventListener('click', () => {
-          openLightbox(imgUrl, item.title);
+        const thumbBtn = document.createElement('button');
+        thumbBtn.type = 'button';
+        thumbBtn.className = 'asset-thumb-btn';
+        thumbBtn.setAttribute('aria-label', `${titleText} 확대`);
+
+        if (coverUrl) {
+          const img = document.createElement('img');
+          img.src = coverUrl;
+          img.alt = titleText;
+          img.loading = 'lazy';
+          thumbBtn.appendChild(img);
+        }
+
+        if (extraCount > 0) {
+          const badge = document.createElement('span');
+          badge.className = 'asset-more-badge';
+          badge.textContent = `+${extraCount}`;
+          thumbBtn.appendChild(badge);
+        }
+
+        thumbBtn.addEventListener('click', () => {
+          openLightbox(displayUrls, titleText);
         });
+
+        const info = document.createElement('div');
+        info.className = 'asset-info';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'asset-title';
+        titleEl.textContent = titleText;
+        info.appendChild(titleEl);
+
+        card.appendChild(thumbBtn);
+        card.appendChild(info);
 
         if (adminToken) {
           const actions = document.createElement('div');
@@ -979,7 +1113,16 @@ OUTFIT
         sha = data.sha;
       }
 
-      const cleanList = list.map(({ id, title, src }) => ({ id, title, src }));
+      const cleanList = list.map((item) => {
+        const images = getItemStoredPaths(item);
+        return {
+          id: item.id,
+          title: item.title,
+          src: images[0] || '',
+          images
+        };
+      });
+
       const putRes = await githubRequest(`/contents/${ASSETS_FILE}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -1062,53 +1205,86 @@ OUTFIT
       }
     });
 
-    // ===== 자료 추가 =====
-    document.getElementById('asset-upload-btn').addEventListener('click', async () => {
-      const fileInput = document.getElementById('asset-file');
-      const titleInput = document.getElementById('asset-title-input');
-      const file = fileInput.files[0];
+    // ===== 자료 추가 (다중 이미지 순차 업로드) =====
+    const assetFileInput = document.getElementById('asset-file');
+    const assetFileHint = document.getElementById('asset-file-hint');
+    const assetUploadBtn = document.getElementById('asset-upload-btn');
 
-      if (!file) {
+    assetFileInput.addEventListener('change', () => {
+      const count = assetFileInput.files.length;
+      if (count > 1) {
+        assetFileHint.textContent = `총 ${count}장이 선택되었습니다. 등록 시 대표 사진과 +${count - 1} 표시로 묶여 표시됩니다.`;
+      } else if (count === 1) {
+        assetFileHint.textContent = `1장 선택됨 (${assetFileInput.files[0].name})`;
+      } else {
+        assetFileHint.textContent = '여러 장을 선택하면 대표 사진과 +n 표시로 묶여 등록됩니다.';
+      }
+    });
+
+    assetUploadBtn.addEventListener('click', async () => {
+      const titleInput = document.getElementById('asset-title-input');
+      const files = Array.from(assetFileInput.files);
+
+      if (!files.length) {
         adminStatus.textContent = '업로드할 이미지를 선택해 주세요.';
         return;
       }
 
-      const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
       const id = String(Date.now());
-      const filePath = `images/assets/${id}.${ext}`;
       const title = titleInput.value.trim() || '제목 없음';
+      const uploadedPaths = [];
+      const previewUrls = [];
 
-      adminStatus.textContent = '이미지 업로드 중...';
+      assetUploadBtn.disabled = true;
 
       try {
-        const base64 = await fileToBase64(file);
-        const imgRes = await githubRequest(`/contents/${filePath}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            message: `Add asset image ${id}`,
-            content: base64,
-            branch: GITHUB_BRANCH
-          })
-        });
-        if (!imgRes.ok) throw new Error('이미지 업로드에 실패했습니다.');
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+          const filePath = files.length === 1
+            ? `images/assets/${id}.${ext}`
+            : `images/assets/${id}_${i + 1}.${ext}`;
+
+          adminStatus.textContent = `이미지 업로드 중... (${i + 1}/${files.length})`;
+
+          const base64 = await fileToBase64(file);
+          const imgRes = await githubRequest(`/contents/${filePath}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: `Add asset image ${id} (${i + 1}/${files.length})`,
+              content: base64,
+              branch: GITHUB_BRANCH
+            })
+          });
+
+          if (!imgRes.ok) throw new Error(`${i + 1}번째 이미지 업로드에 실패했습니다.`);
+          uploadedPaths.push(filePath);
+          previewUrls.push(URL.createObjectURL(file));
+        }
+
+        adminStatus.textContent = '목록 저장 중...';
 
         const newItem = {
           id,
           title,
-          src: filePath,
-          previewUrl: URL.createObjectURL(file)
+          src: uploadedPaths[0],
+          images: uploadedPaths,
+          previewUrls
         };
         const updated = [newItem, ...assetsData];
         await saveAssetsJson(updated, `Add asset ${id}`);
 
         assetsData = updated;
-        fileInput.value = '';
+        assetFileInput.value = '';
         titleInput.value = '';
-        adminStatus.textContent = '등록 완료. 사이트 전체 반영까지 약 15~30초 소요됩니다.';
+        assetFileHint.textContent = '여러 장을 선택하면 대표 사진과 +n 표시로 묶여 등록됩니다.';
+        adminStatus.textContent = `등록 완료 (${files.length}장). 사이트 전체 반영까지 약 15~30초 소요됩니다.`;
         renderAssets();
       } catch (err) {
         adminStatus.textContent = err.message || '등록 중 오류가 발생했습니다.';
+      } finally {
+        assetUploadBtn.disabled = false;
       }
     });
 
@@ -1146,26 +1322,32 @@ OUTFIT
       }
     });
 
-    // ===== 자료 삭제 =====
+    // ===== 자료 삭제 (묶인 모든 이미지 순차 삭제) =====
     async function deleteAsset(target) {
-      if (!confirm(`'${target.title}' 자료를 삭제할까요?`)) return;
+      const paths = getItemStoredPaths(target);
+      const countMsg = paths.length > 1 ? ` (이미지 ${paths.length}장)` : '';
+      if (!confirm(`'${target.title}'${countMsg} 자료를 삭제할까요?`)) return;
+
       adminStatus.textContent = '삭제 중...';
       try {
         const updated = assetsData.filter((item) => item.id !== target.id);
         await saveAssetsJson(updated, `Delete asset ${target.id}`);
 
-        const fileInfo = await githubRequest(`/contents/${target.src}?ref=${GITHUB_BRANCH}`);
-        if (fileInfo.ok) {
-          const data = await fileInfo.json();
-          await githubRequest(`/contents/${target.src}`, {
-            method: 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              message: `Delete asset image ${target.id}`,
-              sha: data.sha,
-              branch: GITHUB_BRANCH
-            })
-          });
+        for (let i = 0; i < paths.length; i++) {
+          const path = paths[i];
+          const fileInfo = await githubRequest(`/contents/${path}?ref=${GITHUB_BRANCH}`);
+          if (fileInfo.ok) {
+            const data = await fileInfo.json();
+            await githubRequest(`/contents/${path}`, {
+              method: 'DELETE',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                message: `Delete asset image ${target.id} (${i + 1}/${paths.length})`,
+                sha: data.sha,
+                branch: GITHUB_BRANCH
+              })
+            });
+          }
         }
 
         assetsData = updated;
