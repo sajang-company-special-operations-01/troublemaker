@@ -517,7 +517,7 @@
       color: var(--text-muted);
     }
 
-        .footer-disclaimer {
+    .footer-disclaimer {
       margin-bottom: 8px;
       font-size: clamp(6.8px, 2.05vw, 11px);
       line-height: 1.5;
@@ -525,7 +525,6 @@
       color: var(--text-sub);
       white-space: nowrap;
     }
-
 
     /* 하단 고정 내비게이션 (2개 탭) */
     .bottom-nav {
@@ -626,43 +625,65 @@
       white-space: nowrap;
     }
 
-    .modal-gallery {
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .modal-img-wrap {
+    .modal-stage {
       position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0b0d10;
       border-radius: 8px;
       overflow: hidden;
-      background: #0b0d10;
+      touch-action: pan-y;
     }
 
     .modal-img {
       display: block;
       width: 100%;
       height: auto;
+      max-height: 72vh;
       object-fit: contain;
       background: #0b0d10;
+      user-select: none;
     }
 
-    .modal-img.single {
-      max-height: 75vh;
-    }
-
-    .modal-img-index {
+    .modal-nav-btn {
       position: absolute;
-      top: 8px;
-      right: 8px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(11, 13, 16, 0.78);
-      border: 1px solid var(--border-strong);
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(11, 13, 16, 0.72);
       color: var(--text);
-      font-size: 11px;
-      font-weight: 500;
+      font-size: 20px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-nav-btn.prev {
+      left: 8px;
+    }
+
+    .modal-nav-btn.next {
+      right: 8px;
+    }
+
+    .modal-nav-btn.hidden,
+    .modal-counter.hidden {
+      display: none;
+    }
+
+    .modal-counter {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-sub);
+      letter-spacing: 0.06em;
     }
   </style>
 </head>
@@ -742,7 +763,7 @@
       </div>
 
       <footer class="footer">
-        <p class="footer-disclaimer">본 페이지는 허락 하에 제작된 개인 페이지로, 사장컴퍼니의 공식 페이지가 아님을 밝힙니다.</p>
+        <p class="footer-disclaimer">본 페이지는 사장컴퍼니의 허락 하에 제작된 개인 페이지로, 사장컴퍼니의 공식 페이지가 아님을 밝힙니다.</p>
         <div>SAJANG COMPANY · ALL EVENTS AND ACCOUNTS ARE FICTIONAL · SC-01-033</div>
       </footer>
     </section>
@@ -779,7 +800,7 @@
       </div>
 
       <footer class="footer">
-        <p class="footer-disclaimer">본 페이지는 허락 하에 제작된 개인 페이지로, 사장컴퍼니의 공식 페이지가 아님을 밝힙니다.</p>
+        <p class="footer-disclaimer">본 페이지는 사장컴퍼니의 허락 하에 제작된 개인 페이지로, 사장컴퍼니의 공식 페이지가 아님을 밝힙니다.</p>
         <div>SAJANG COMPANY · ALL EVENTS AND ACCOUNTS ARE FICTIONAL · SC-01-033</div>
       </footer>
     </section>
@@ -807,7 +828,12 @@
         <div class="modal-title" id="lightbox-title">이미지 보기</div>
         <button type="button" class="btn" id="lightbox-close">닫기</button>
       </div>
-      <div class="modal-gallery" id="lightbox-gallery"></div>
+      <div class="modal-stage" id="lightbox-stage">
+        <img src="" alt="" class="modal-img" id="lightbox-img" />
+        <button type="button" class="modal-nav-btn prev hidden" id="lightbox-prev" aria-label="이전 사진">‹</button>
+        <button type="button" class="modal-nav-btn next hidden" id="lightbox-next" aria-label="다음 사진">›</button>
+      </div>
+      <div class="modal-counter hidden" id="lightbox-counter"></div>
     </div>
   </div>
 
@@ -983,40 +1009,74 @@ OUTFIT
       });
     });
 
-    // ===== 이미지 확대 모달 (단일 및 다중 이미지 지원) =====
+    // ===== 이미지 확대 모달 (슬라이드 넘기기 지원) =====
     const lightboxModal = document.getElementById('lightbox-modal');
-    const lightboxGallery = document.getElementById('lightbox-gallery');
+    const lightboxStage = document.getElementById('lightbox-stage');
+    const lightboxImg = document.getElementById('lightbox-img');
     const lightboxTitle = document.getElementById('lightbox-title');
+    const lightboxPrev = document.getElementById('lightbox-prev');
+    const lightboxNext = document.getElementById('lightbox-next');
+    const lightboxCounter = document.getElementById('lightbox-counter');
+
+    let lightboxSources = [];
+    let lightboxIndex = 0;
+    let lightboxBaseTitle = '이미지 보기';
+    let touchStartX = 0;
+
+    function updateLightboxSlide() {
+      const total = lightboxSources.length;
+      if (!total) return;
+
+      lightboxImg.src = lightboxSources[lightboxIndex];
+      lightboxImg.alt = total > 1
+        ? `${lightboxBaseTitle} (${lightboxIndex + 1}/${total})`
+        : lightboxBaseTitle;
+
+      const isMulti = total > 1;
+      lightboxPrev.classList.toggle('hidden', !isMulti);
+      lightboxNext.classList.toggle('hidden', !isMulti);
+      lightboxCounter.classList.toggle('hidden', !isMulti);
+      if (isMulti) {
+        lightboxCounter.textContent = `${lightboxIndex + 1} / ${total}`;
+      }
+    }
+
+    function moveLightbox(step) {
+      const total = lightboxSources.length;
+      if (total <= 1) return;
+      lightboxIndex = (lightboxIndex + step + total) % total;
+      updateLightboxSlide();
+    }
 
     function openLightbox(sources, title) {
-      const list = Array.isArray(sources) ? sources : [sources];
-      const baseTitle = title || '이미지 보기';
-      lightboxTitle.textContent = list.length > 1 ? `${baseTitle} (${list.length}장)` : baseTitle;
-      lightboxGallery.innerHTML = '';
-
-      list.forEach((src, idx) => {
-        const wrap = document.createElement('div');
-        wrap.className = 'modal-img-wrap';
-
-        const img = document.createElement('img');
-        img.src = src;
-        img.alt = list.length > 1 ? `${baseTitle} (${idx + 1}/${list.length})` : baseTitle;
-        img.className = list.length === 1 ? 'modal-img single' : 'modal-img';
-        wrap.appendChild(img);
-
-        if (list.length > 1) {
-          const badge = document.createElement('span');
-          badge.className = 'modal-img-index';
-          badge.textContent = `${idx + 1} / ${list.length}`;
-          wrap.appendChild(badge);
-        }
-
-        lightboxGallery.appendChild(wrap);
-      });
-
-      lightboxGallery.scrollTop = 0;
+      lightboxSources = Array.isArray(sources) ? sources : [sources];
+      lightboxIndex = 0;
+      lightboxBaseTitle = title || '이미지 보기';
+      lightboxTitle.textContent = lightboxBaseTitle;
+      updateLightboxSlide();
       lightboxModal.classList.add('open');
     }
+
+    lightboxPrev.addEventListener('click', () => moveLightbox(-1));
+    lightboxNext.addEventListener('click', () => moveLightbox(1));
+
+    lightboxStage.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+
+    lightboxStage.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(diff) > 40) {
+        moveLightbox(diff < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    document.addEventListener('keydown', (e) => {
+      if (!lightboxModal.classList.contains('open')) return;
+      if (e.key === 'ArrowLeft') moveLightbox(-1);
+      if (e.key === 'ArrowRight') moveLightbox(1);
+      if (e.key === 'Escape') lightboxModal.classList.remove('open');
+    });
 
     document.getElementById('lightbox-close').addEventListener('click', () => {
       lightboxModal.classList.remove('open');
