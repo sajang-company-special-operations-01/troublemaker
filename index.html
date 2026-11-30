@@ -158,7 +158,7 @@
       letter-spacing: 0;
     }
 
-    /* 사원증 (1200x1600 원본 비율 유지) */
+    /* 사원증 (3D 뒤집기 모션) */
     .id-card-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -166,11 +166,55 @@
       padding: 10px;
     }
 
+    .id-card-scene {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      perspective: 1200px;
+    }
+
+    .id-card-flipper {
+      position: relative;
+      width: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .id-card-scene.flipped .id-card-flipper {
+      transform: rotateY(180deg);
+    }
+
+    .id-card-face {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .id-card-front {
+      position: relative;
+    }
+
+    .id-card-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+    }
+
     .id-card-img {
       display: block;
       width: 100%;
       height: auto;
       border-radius: 8px;
+    }
+
+    .id-card-back .id-card-img {
+      height: 100%;
+      object-fit: cover;
     }
 
     /* Prompt 3열 가로 그리드 */
@@ -648,14 +692,36 @@
         <p class="page-desc">사원번호 SC-01-033 • 특수사업부 1기 • 김대충</p>
       </div>
 
-      <!-- 1. 원본 사원증 이미지 -->
-      <div class="section-label">사원증</div>
+      <!-- 1. 사원증 이미지 (탭하면 앞/뒷면 뒤집기) -->
+      <div class="section-label">
+        <span>사원증</span>
+        <span class="section-hint">카드를 탭하면 뒤집기</span>
+      </div>
       <div class="id-card-wrap">
-        <img
-          src="id_card_updated.png"
-          alt="SAJANG COMPANY 사원증"
-          class="id-card-img"
-        />
+        <button
+          type="button"
+          class="id-card-scene"
+          id="id-card-flip-btn"
+          aria-pressed="false"
+          aria-label="사원증 뒤집기"
+        >
+          <div class="id-card-flipper">
+            <div class="id-card-face id-card-front">
+              <img
+                src="id_card_updated.png"
+                alt="SAJANG COMPANY 사원증 앞면"
+                class="id-card-img"
+              />
+            </div>
+            <div class="id-card-face id-card-back">
+              <img
+                src="id_card_back.png"
+                alt="SAJANG COMPANY 사원증 뒷면"
+                class="id-card-img"
+              />
+            </div>
+          </div>
+        </button>
       </div>
 
       <!-- 2. Prompt 3열 카드 + 접이식 프롬프트 -->
@@ -843,6 +909,13 @@ OUTFIT
     let adminToken = sessionStorage.getItem('sc_admin_token') || '';
     let assetsData = [];
     let editingId = null;
+
+    // ===== 사원증 뒤집기 =====
+    const idCardFlipBtn = document.getElementById('id-card-flip-btn');
+    idCardFlipBtn.addEventListener('click', () => {
+      const isFlipped = idCardFlipBtn.classList.toggle('flipped');
+      idCardFlipBtn.setAttribute('aria-pressed', String(isFlipped));
+    });
 
     // ===== 유틸 =====
     function utf8ToBase64(str) {
