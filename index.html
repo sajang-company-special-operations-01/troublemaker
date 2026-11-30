@@ -516,14 +516,15 @@
       color: var(--text-muted);
     }
 
-    .footer-disclaimer {
+        .footer-disclaimer {
       margin-bottom: 8px;
-      font-size: 11px;
+      font-size: clamp(6.8px, 2.05vw, 11px);
       line-height: 1.5;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.04em;
       color: var(--text-sub);
-      word-break: keep-all;
+      white-space: nowrap;
     }
+
 
     /* 하단 고정 내비게이션 (2개 탭) */
     .bottom-nav {
