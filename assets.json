@@ -2,16 +2,17 @@
   {
     "id": "1795973754806",
     "title": "261110 @universoyul",
-    "src": "images/assets/1795973754806.jpg"
+    "src": "images/assets/1795973754806.jpg",
+    "images": [
+      "images/assets/1795973754806.jpg"
+    ]
   },
   {
     "id": "1795973690140",
     "title": "261114 @_Eunei",
-    "src": "images/assets/1795973690140.jpg"
-  },
-  {
-    "id": "1795972508685",
-    "title": "261129 @deary0urcat",
-    "src": "images/assets/1795972508685.jpg"
+    "src": "images/assets/1795973690140.jpg",
+    "images": [
+      "images/assets/1795973690140.jpg"
+    ]
   }
 ]
